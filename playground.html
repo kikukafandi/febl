@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playground Profesional - Beliacode</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        #blocklyDiv {
+            height: 100%;
+            width: 100%;
+        }
+
+        #resizer {
+            cursor: row-resize;
+        }
+
+        /* --- Dark Mode Overrides yang Lebih Baik --- */
+        [data-theme="dark"] body {
+            background-color: #0f172a;
+            color: #cbd5e1;
+        }
+
+        [data-theme="dark"] .bg-white {
+            background-color: #1e293b !important;
+        }
+
+        [data-theme="dark"] .bg-gray-50,
+        [data-theme="dark"] .bg-slate-50 {
+            background-color: #0f172a !important;
+        }
+
+        [data-theme="dark"] .text-gray-700,
+        [data-theme="dark"] .text-slate-700 {
+            color: #94a3b8 !important;
+        }
+
+        [data-theme="dark"] .text-gray-800,
+        [data-theme="dark"] .text-slate-800 {
+            color: #f1f5f9 !important;
+        }
+
+        [data-theme="dark"] .text-slate-500 {
+            color: #64748b !important;
+        }
+
+        [data-theme="dark"] .border-gray-200,
+        [data-theme="dark"] .border-slate-200 {
+            border-color: #334155 !important;
+        }
+
+        [data-theme="dark"] .hover\:bg-gray-100:hover {
+            background-color: #334155 !important;
+        }
+
+        [data-theme="dark"] #resizer {
+            background-color: #475569;
+        }
+
+        [data-theme="dark"] #saveBtn,
+        [data-theme="dark"] #loadBtn {
+            background-color: #334155;
+            border-color: #475569;
+        }
+
+        [data-theme="dark"] #saveBtn:hover,
+        [data-theme="dark"] #loadBtn:hover {
+            background-color: #475569;
+        }
+
+        [data-theme="dark"] #clearBtn {
+            background-color: #7f1d1d;
+            border-color: #991b1b;
+            color: #fecaca;
+        }
+
+        [data-theme="dark"] #clearBtn:hover {
+            background-color: #991b1b;
+        }
+
+        [data-theme="dark"] #exportBtn {
+            background-color: #1e40af;
+            border-color: #1e3a8a;
+            color: #bfdbfe;
+        }
+
+        [data-theme="dark"] #exportBtn:hover {
+            background-color: #1e3a8a;
+        }
+
+        [data-theme="dark"] #output {
+            background-color: #1e293b;
+            color: #cbd5e1;
+        }
+
+        [data-theme="dark"] #runCodeBtn {
+            background: linear-gradient(to right, #6366f1, #8b5cf6);
+        }
+
+        [data-theme="dark"] #runCodeBtn:hover {
+            box-shadow: 0 10px 15px -3px rgba(139, 92, 246, 0.4), 0 4px 6px -2px rgba(139, 92, 246, 0.2);
+        }
+
+        /* Hover shadow */
+        [data-theme="dark"] #notification {
+            background-color: #334155;
+            color: #f1f5f9;
+        }
+
+        [data-theme="dark"] #notification.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        [data-theme="dark"] .blocklyToolboxCategory .blocklyTreeLabel {
+            fill: #000000 !important;
+            /* Paksa warna teks kategori menjadi putih */
+        }
+
+        /* 🌙 Perbaikan tampilan toolbox Blockly untuk halaman dark mode */
+        [data-theme="dark"] .blocklyToolboxDiv {
+            background-color: #0f172a !important;
+            /* hitam tua */
+            border-right: 1px solid #1e293b !important;
+        }
+
+        [data-theme="dark"] .blocklyTreeRow {
+            background-color: transparent !important;
+        }
+
+        [data-theme="dark"] .blocklyTreeRow:hover {
+            background-color: #1e293b !important;
+            /* hover lebih gelap */
+        }
+
+        [data-theme="dark"] .blocklyTreeLabel {
+            color: #f8fafc !important;
+            /* teks putih terang */
+            fill: #f8fafc !important;
+            /* kalau teks berbasis SVG */
+            opacity: 1 !important;
+        }
+
+        [data-theme="dark"] .blocklyTreeSelected {
+            background-color: #6366f1 !important;
+            /* kategori aktif (ungu) */
+            color: #ffffff !important;
+        }
+
+        [data-theme="dark"] .blocklyTreeIcon {
+            filter: brightness(2) !important;
+            /* buat ikon kategori lebih terang */
+        }
+
+
+        /* --- Gaya untuk Elemen Notifikasi Baru --- */
+        #notification {
+            transition: opacity 0.3s, transform 0.3s;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 transition-colors duration-300">
+
+    <div id="notification"
+        class="fixed bottom-5 right-5 z-50 p-4 rounded-lg shadow-xl text-white opacity-0 transform translate-y-2 pointer-events-none">
+        <p id="notification-message">Proyek berhasil disimpan!</p>
+    </div>
+
+    <div class="flex h-screen overflow-hidden">
+        <aside id="sidebar"
+            class="sidebar fixed md:relative top-0 left-0 z-50 w-64 h-full bg-white shadow-lg transition-colors duration-300 hidden-mobile md:block">
+            <div class="flex flex-col h-full p-4">
+                <div class="flex items-center space-x-2 p-2 mb-6">
+                    <div
+                        class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-xl flex items-center justify-center">
+                        <span class="text-white font-bold text-xl">B</span>
+                    </div>
+                    <span
+                        class="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">Beliacode</span>
+                </div>
+                <nav class="flex-1 space-y-2">
+                    <a href="dashboard.html"
+                        class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-gray-100"><svg
+                            class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                            </path>
+                        </svg><span>Beranda</span></a>
+                    <a href="playground.html"
+                        class="flex items-center space-x-3 px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 text-white font-semibold"><svg
+                            class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                        </svg><span>Playground</span></a>
+                    <a href="simulator.html"
+                        class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-gray-100"><svg
+                            class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M12 6V3m0 18v-3m6-6h3m-3 6h3m-18-6h3m-3 6h3">
+                            </path>
+                        </svg><span>Simulator</span></a>
+                    <a href="mental.html"
+                        class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-gray-100"><svg
+                            class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2 1M4 7l2-1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5">
+                            </path>
+                        </svg><span>Deteksi Mental</span></a>
+                </nav>
+                <div class="mt-auto"><a href="index.html"
+                        class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-gray-100"><svg
+                            class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                            </path>
+                        </svg><span>Keluar</span></a></div>
+            </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header
+                class="flex justify-between items-center p-4 sm:p-3 bg-white border-b border-gray-200 flex-shrink-0">
+                <div class="flex items-center">
+                    <button id="sidebarToggle" class="md:hidden mr-4 text-gray-700"><svg class="h-6 w-6" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg></button>
+                    <h1 class="text-xl font-semibold text-gray-800">Playground</h1>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="saveBtn" title="Simpan Proyek"
+                        class="px-3 py-1.5 text-sm font-medium text-slate-700 bg-white rounded-lg shadow-sm hover:bg-gray-100 border border-gray-200 transition-colors">Simpan</button>
+                    <button id="loadBtn" title="Muat Proyek"
+                        class="px-3 py-1.5 text-sm font-medium text-slate-700 bg-white rounded-lg shadow-sm hover:bg-gray-100 border border-gray-200 transition-colors">Muat</button>
+                    <button id="clearBtn" title="Bersihkan Papan Kerja"
+                        class="px-3 py-1.5 text-sm font-medium text-red-600 bg-red-50 rounded-lg shadow-sm hover:bg-red-100 border border-red-200 transition-colors">Hapus</button>
+                    <div class="flex items-center space-x-2">
+                        <select id="languageSelect"
+                            class="px-2 py-1.5 text-sm border border-gray-300 rounded-lg bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="js">JavaScript</option>
+                            <option value="c">C</option>
+                        </select>
+                        <button id="exportBtn" title="Ekspor ke Kode"
+                            class="px-3 py-1.5 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg shadow-sm hover:bg-blue-100 border border-blue-200 transition-colors">
+                            Ekspor Kode
+                        </button>
+                    </div>
+
+                    <div class="h-6 border-l border-gray-200 mx-2"></div>
+                    <button id="darkModeToggle" class="p-2 rounded-full hover:bg-gray-100"><svg id="theme-icon-light"
+                            class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+                            </path>
+                        </svg><svg id="theme-icon-dark" class="w-5 h-5 text-gray-700 hidden" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+                            </path>
+                        </svg></button>
+                </div>
+            </header>
+            <main id="main-content" class="flex-1 flex flex-col overflow-hidden p-4 bg-gray-50">
+                <div id="blockly-area"
+                    class="flex-grow flex flex-col rounded-2xl shadow-lg border border-gray-200 bg-white p-2">
+                    <div id="blocklyDiv" class="flex-grow"></div>
+                </div>
+                <div id="resizer" class="w-full h-2 bg-gray-200 hover:bg-indigo-500 transition-colors duration-200">
+                </div>
+                <div id="output-area"
+                    class="flex-shrink-0 flex flex-col bg-white rounded-2xl shadow-lg border border-gray-200"
+                    style="height: 150px;">
+                    <div class="flex justify-between items-center p-3 border-b border-gray-200">
+                        <h3 class="text-md font-semibold text-gray-800">Terminal / Output</h3>
+                        <button id="runCodeBtn"
+                            class="bg-gradient-to-r from-indigo-500 to-violet-600 text-white px-4 py-1.5 rounded-lg shadow-sm hover:shadow-lg transform hover:scale-105 transition-all duration-300 font-semibold text-sm">Jalankan
+                            Kode</button>
+                    </div>
+                    <pre id="output"
+                        class="flex-grow p-4 text-slate-500 text-sm overflow-auto bg-slate-50 rounded-b-2xl"></pre>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/blockly/blockly.min.js"></script>
+    <script src="https://unpkg.com/blockly/javascript_compressed.js"></script>
+    <script src="assets/js/generators/c.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/playground.js"></script>
+</body>
+
+</html>
